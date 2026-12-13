@@ -1,0 +1,39 @@
+name: verify-entry
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch the repository
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Prepare a writable output folder
+        run: |
+          sudo mkdir -p /output
+          sudo chmod 777 /output
+
+      - name: Produce the entry file
+        run: python3 main.py
+
+      - name: Check the entry honours the one-line contract
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          raw = Path("/output/entry.txt").read_text(encoding="utf-8")
+          assert raw.endswith("\n"), "entry file must end with a newline"
+          lines = raw.splitlines()
+          assert len(lines) == 1, f"expected exactly one line, found {len(lines)}"
+          line = lines[0]
+          assert 1 <= len(line) <= 199, f"line is {len(line)} chars, cap is 199"
+          print(f"entry ok: {len(line)} characters on a single line")
+          PY
