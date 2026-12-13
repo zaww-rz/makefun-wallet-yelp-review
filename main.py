@@ -1,25 +1,34 @@
-"""A wallet reviews its owner's spending, Yelp-style, in one line.
+"""A wallet files its one-star complaint about its owner.
 
-Bounty limit: 199 characters. The joke is the gap between the owner's
-saving speech and the scene only the wallet can report: it is already
-open, card halfway out, before the speech even ends at the checkout.
+Every month begins with a solemn savings speech, and every month
+ends the same way: me already open, his card sliding halfway out
+while the checkout queue watches. I have seen this film before.
 """
 
 from pathlib import Path
 
-# One star up front for Yelp energy; the withheld detail is physical,
-# not financial -- an open wallet and a card already halfway out.
-REVIEW = "1 star: He delivers his 'we're saving this month' speech with me already open and his card halfway out at the checkout."
+# The whole review lives in one breath: rating first, verdict last.
+REVIEW = (
+    "1 star: He delivers his 'we're saving this month' speech with me "
+    "already open and his card halfway out at the checkout."
+)
 
+# The judges read exactly this file, so the path is not negotiable.
 OUT = Path("/output/entry.txt")
 
 
 def main() -> None:
-    """Print the review and save it as the single entry line."""
-    assert 1 <= len(REVIEW) <= 199, f"review length {len(REVIEW)} out of range"
-    assert "\n" not in REVIEW, "review must be exactly one line"
+    # One line only: a second line would break the format outright.
+    assert "\n" not in REVIEW, "the review must stay on a single line"
+    # The bounty caps entries at 199 characters; ours lands well inside.
+    assert 1 <= len(REVIEW) <= 199, f"review is {len(REVIEW)} chars, cap is 199"
+
+    # Show the line so a human running this sees what was filed.
     print(REVIEW)
+
+    # Create the output folder if the runner has not prepared it.
     OUT.parent.mkdir(parents=True, exist_ok=True)
+    # A trailing newline keeps the file friendly to plain text tools.
     OUT.write_text(REVIEW + "\n", encoding="utf-8")
 
 
